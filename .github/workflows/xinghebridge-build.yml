@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Hu-Xiaopeng/dualink-build
-          ref: xinghebridge-clipboard-notify-20261207
+          ref: xinghebridge-calendar-20261214
           token: ${{ secrets.DUALINK_TOKEN }}
           path: xhbr
 
