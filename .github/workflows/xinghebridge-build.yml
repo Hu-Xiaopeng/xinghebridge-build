@@ -27,6 +27,16 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
+      - name: Run cross-clipboard policy tests
+        working-directory: xhbr/xinghebridge/ios-bridge
+        run: |
+          set -euo pipefail
+          xcrun swiftc \
+            XingheShareCore/ClipboardSyncPolicy.swift \
+            Tests/CrossClipboardV2Tests.swift \
+            -o "$RUNNER_TEMP/cross-clipboard-v2-tests"
+          "$RUNNER_TEMP/cross-clipboard-v2-tests"
+
       - name: Build unsigned app
         working-directory: xhbr/xinghebridge/ios-bridge
         run: |
