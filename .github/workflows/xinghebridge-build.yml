@@ -37,6 +37,16 @@ jobs:
             -o "$RUNNER_TEMP/cross-clipboard-v2-tests"
           "$RUNNER_TEMP/cross-clipboard-v2-tests"
 
+      - name: Run clipboard v2 core tests
+        working-directory: xhbr/xinghebridge/ios-bridge
+        run: |
+          set -euo pipefail
+          xcrun swiftc \
+            XingheBridge/ClipboardV2Core.swift \
+            Tests/ClipboardV2CoreTests.swift \
+            -DCLIPBOARD_V2_STANDALONE \
+            -o "$RUNNER_TEMP/clipboard-v2-core-tests"
+          "$RUNNER_TEMP/clipboard-v2-core-tests"
       - name: Build unsigned app
         working-directory: xhbr/xinghebridge/ios-bridge
         run: |
@@ -50,7 +60,7 @@ jobs:
             -sdk iphoneos \
             -derivedDataPath "$DERIVED_DATA" \
             MARKETING_VERSION="1.0.0" \
-            CURRENT_PROJECT_VERSION="83" \
+            CURRENT_PROJECT_VERSION="84" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
