@@ -1,0 +1,86 @@
+name: Sign Shortcut
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "inspect or sign"
+        required: true
+        default: "sign"
+        type: choice
+        options:
+          - sign
+          - inspect
+      source_url:
+        description: "Public URL of the unsigned shortcut"
+        required: false
+        default: ""
+      output_name:
+        description: "Signed shortcut filename"
+        required: false
+        default: "XingheBridge-CrossOSClipboard.shortcut"
+
+permissions:
+  contents: read
+
+jobs:
+  shortcut:
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - name: Inspect Shortcuts action metadata
+        if: ${{ inputs.mode == 'inspect' }}
+        run: |
+          set -euo pipefail
+          sw_vers
+          echo "--- matching resources ---"
+          find /System/Library/PrivateFrameworks/WorkflowKit.framework \
+               /Applications/Shortcuts.app \
+               -type f \( -name '*.strings' -o -name '*.stringsdict' -o -name '*.plist' -o -name '*.json' \) \
+               2>/dev/null | head -80 || true
+          echo "--- action name matches ---"
+          grep -RIl --binary-files=without-match \
+            -E 'Get Files from Input|Get File from Input|detect\.files|getfilesfrominput' \
+            /System/Library/PrivateFrameworks/WorkflowKit.framework \
+            /Applications/Shortcuts.app 2>/dev/null | head -40 || true
+          echo "--- conditional/file action strings ---"
+          find /System/Library/PrivateFrameworks/WorkflowKit.framework \
+               /Applications/Shortcuts.app \
+               -type f -perm -111 2>/dev/null | while read -r f; do
+            strings -a "$f" 2>/dev/null | grep -E 'is\.workflow\.actions\.(detect|gettype|properties\.files)|Get Files from Input|Get File from Input' | head -30 && echo "FILE=$f"
+          done | head -160 || true
+
+      - name: Download unsigned shortcut
+        if: ${{ inputs.mode == 'sign' }}
+        env:
+          SOURCE_URL: ${{ inputs.source_url }}
+        run: |
+          set -euo pipefail
+          test -n "$SOURCE_URL"
+          mkdir -p "$RUNNER_TEMP/shortcut"
+          curl --fail --location --retry 3 --silent --show-error \
+            "$SOURCE_URL" -o "$RUNNER_TEMP/shortcut/unsigned.shortcut"
+          test "$(head -c 6 "$RUNNER_TEMP/shortcut/unsigned.shortcut")" = "bplist"
+          wc -c "$RUNNER_TEMP/shortcut/unsigned.shortcut"
+
+      - name: Sign shortcut
+        if: ${{ inputs.mode == 'sign' }}
+        env:
+          OUTPUT_NAME: ${{ inputs.output_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/signed"
+          /usr/bin/shortcuts sign --mode anyone \
+            --input "$RUNNER_TEMP/shortcut/unsigned.shortcut" \
+            --output "$RUNNER_TEMP/signed/$OUTPUT_NAME"
+          test "$(head -c 4 "$RUNNER_TEMP/signed/$OUTPUT_NAME")" = "AEA1"
+          shasum -a 256 "$RUNNER_TEMP/signed/$OUTPUT_NAME"
+
+      - name: Upload signed shortcut
+        if: ${{ inputs.mode == 'sign' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-shortcut
+          path: ${{ runner.temp }}/signed/*.shortcut
+          if-no-files-found: error
+          retention-days: 7
