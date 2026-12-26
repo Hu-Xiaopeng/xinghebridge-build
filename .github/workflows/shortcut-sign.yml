@@ -33,22 +33,31 @@ jobs:
         run: |
           set -euo pipefail
           sw_vers
-          echo "--- matching resources ---"
-          find /System/Library/PrivateFrameworks/WorkflowKit.framework \
-               /Applications/Shortcuts.app \
-               -type f \( -name '*.strings' -o -name '*.stringsdict' -o -name '*.plist' -o -name '*.json' \) \
-               2>/dev/null | head -80 || true
-          echo "--- action name matches ---"
-          grep -RIl --binary-files=without-match \
-            -E 'Get Files from Input|Get File from Input|detect\.files|getfilesfrominput' \
-            /System/Library/PrivateFrameworks/WorkflowKit.framework \
-            /Applications/Shortcuts.app 2>/dev/null | head -40 || true
-          echo "--- conditional/file action strings ---"
-          find /System/Library/PrivateFrameworks/WorkflowKit.framework \
-               /Applications/Shortcuts.app \
-               -type f -perm -111 2>/dev/null | while read -r f; do
-            strings -a "$f" 2>/dev/null | grep -E 'is\.workflow\.actions\.(detect|gettype|properties\.files)|Get Files from Input|Get File from Input' | head -30 && echo "FILE=$f"
-          done | head -160 || true
+          echo "--- framework binaries ---"
+          ls -lah /System/Library/PrivateFrameworks/WorkflowKit.framework/Versions/A || true
+          ls -d /System/Library/PrivateFrameworks/*Action*.framework 2>/dev/null || true
+          echo "--- localized action labels ---"
+          for f in \
+            /System/Library/PrivateFrameworks/WorkflowKit.framework/Versions/A/WorkflowKit \
+            /System/Library/PrivateFrameworks/ActionKit.framework/Versions/A/ActionKit \
+            /System/Library/PrivateFrameworks/ActionKit.framework/ActionKit \
+            /Applications/Shortcuts.app/Contents/MacOS/Shortcuts; do
+            if [ -f "$f" ]; then
+              echo "FILE=$f"
+              strings -a "$f" 2>/dev/null | grep -Ei \
+                'Get Files from Input|Get File from Input|detect\.files|getfilesfrominput|Get File of Type|gettypeaction|Get Type|is\.workflow\.actions\.detect|is\.workflow\.actions\.gettype' \
+                | sort -u | head -120 || true
+            fi
+          done
+          echo "--- localizations ---"
+          find /System/Library/PrivateFrameworks/WorkflowKit.framework/Versions/A/Resources \
+               /System/Library/PrivateFrameworks/ActionKit.framework/Versions/A/Resources \
+               /Applications/Shortcuts.app/Contents/Resources \
+               -type f \( -name '*.strings' -o -name '*.stringsdict' \) 2>/dev/null \
+            | while read -r f; do
+                grep -Hn -Ei 'Get Files from Input|Get File from Input|Get File of Type|Get Type' "$f" 2>/dev/null \
+                  | head -20 || true
+              done | head -200 || true
 
       - name: Download unsigned shortcut
         if: ${{ inputs.mode == 'sign' }}
