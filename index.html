@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>跨OS剪贴板同步 · 添加到快捷指令</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      background: #f5f5f7;
+      color: #1d1d1f;
+    }
+    main {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+    .sub { margin: 0 0 22px; color: #6e6e73; font-size: 15px; line-height: 1.5; }
+    .btn {
+      display: block;
+      text-align: center;
+      background: #007aff;
+      color: #fff;
+      text-decoration: none;
+      font-size: 17px;
+      font-weight: 600;
+      padding: 15px 18px;
+      border-radius: 14px;
+    }
+    .btn:active { background: #0062cc; }
+    .alt {
+      display: block;
+      text-align: center;
+      margin-top: 12px;
+      color: #007aff;
+      font-size: 15px;
+      text-decoration: none;
+    }
+    .note {
+      margin: 18px 0 0;
+      padding-top: 16px;
+      border-top: 1px solid #e5e5ea;
+      color: #6e6e73;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .note strong { color: #1d1d1f; }
+    ol { margin: 6px 0 0; padding-left: 20px; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #000; color: #f5f5f7; }
+      main { background: #1c1c1e; box-shadow: none; }
+      .sub, .note { color: #98989d; }
+      .note { border-color: #38383a; }
+      .note strong { color: #f5f5f7; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>跨OS剪贴板同步</h1>
+    <p class="sub">一条快捷指令，处理文字、图片和文件的双向剪贴板同步。</p>
+
+    <a class="btn" href="shortcuts://import-shortcut/?url=https%3A%2F%2Fraw.githubusercontent.com%2FHu-Xiaopeng%2Fxinghebridge-build%2Fmain%2Fshortcuts%2FXingheBridge-CrossOSClipboard.shortcut&amp;name=%E8%B7%A8OS%E5%89%AA%E8%B4%B4%E6%9D%BF%E5%90%8C%E6%AD%A5">添加到快捷指令</a>
+    <a class="alt" href="https://raw.githubusercontent.com/Hu-Xiaopeng/xinghebridge-build/main/shortcuts/XingheBridge-CrossOSClipboard.shortcut">下载 .shortcut 文件</a>
+
+    <p class="note">
+      在 iPhone 的 <strong>Safari</strong> 里点上面的按钮，然后在“快捷指令”中确认添加。若按钮没有直接打开“快捷指令”，点“下载 .shortcut 文件”，再到“文件”App 里点开它。
+    </p>
+    <p class="note">
+      <strong>导入后检查自动化：</strong>
+      <ol>
+        <li>打开“快捷指令”→“自动化”。</li>
+        <li>确认两条通知自动化已开启：收到来自“星河桥”的通知，标题包含“跨OS剪贴板”或“华为剪贴板”。</li>
+        <li>若没有自动带入，就手动新建这两条，选择“立即运行”并关闭“运行前询问”。</li>
+      </ol>
+    </p>
+  </main>
+</body>
+</html>
