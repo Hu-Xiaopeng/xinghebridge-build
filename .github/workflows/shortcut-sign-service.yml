@@ -1,0 +1,79 @@
+name: Sign Shortcut via Web Service
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Sign via community service
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import plistlib
+          import urllib.error
+          import urllib.request
+
+          src = "https://raw.githubusercontent.com/Hu-Xiaopeng/xinghebridge-build/main/shortcuts/XingheBridge-CrossOSClipboard.unsigned.shortcut"
+          with urllib.request.urlopen(src, timeout=60) as r:
+              raw = r.read()
+          print("unsigned bytes:", len(raw), "head:", raw[:8])
+          wf = plistlib.loads(raw)
+          xml = plistlib.dumps(wf, fmt=plistlib.FMT_XML).decode("utf-8")
+          name = wf.get("WFWorkflowName", "CrossOSClipboardSync")
+          payload = json.dumps({"shortcutName": name, "shortcut": xml}).encode("utf-8")
+
+          endpoints = [
+              "https://sign.shortcuty.app/sign",
+              "https://hubsign.routinehub.services/sign",
+          ]
+          signed = None
+          for url in endpoints:
+              req = urllib.request.Request(
+                  url,
+                  data=payload,
+                  headers={
+                      "Content-Type": "application/json",
+                      "User-Agent": "cherri/1.0",
+                      "Origin": "https://routinehub.co",
+                      "Referer": "https://routinehub.co/",
+                  },
+                  method="POST",
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=120) as resp:
+                      data = resp.read()
+                      print(url, "status", resp.status, "type", resp.headers.get("Content-Type"), "len", len(data), "head", data[:8])
+                      if data[:4] == b"AEA1":
+                          signed = data
+                          break
+                      print(data[:500])
+              except urllib.error.HTTPError as e:
+                  print(url, "HTTP", e.code, e.headers.get("Content-Type"), e.read()[:300])
+              except Exception as e:
+                  print(url, "ERR", repr(e))
+
+          if signed is None:
+              raise SystemExit("no signing service returned AEA1")
+
+          os.makedirs("signed", exist_ok=True)
+          out = "signed/XingheBridge-CrossOSClipboard.shortcut"
+          with open(out, "wb") as f:
+              f.write(signed)
+          print("SAVED", out, len(signed), hashlib.sha256(signed).hexdigest())
+          PY
+      - name: Upload signed shortcut
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-shortcut
+          path: signed/*.shortcut
+          if-no-files-found: error
+          retention-days: 7
